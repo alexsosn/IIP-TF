@@ -10,6 +10,7 @@ title: 'IIP-TF: Text-Fabric converter for the Inscriptions of Israel/Palestine'
 authors:
   - family-names: Sosnovshchenko
     given-names: Oleksandr
+    orcid: "https://orcid.org/0009-0004-3846-8829"
 version: '0.1.0.dev0'
 abstract: >-
   IIP-TF converts Brown University Library's Inscriptions of Israel/Palestine
