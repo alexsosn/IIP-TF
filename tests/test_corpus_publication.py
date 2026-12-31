@@ -20,15 +20,15 @@ def _workflow() -> str:
 def test_publication_is_an_explicit_main_only_one_shot() -> None:
     workflow = _workflow()
     assert "workflow_dispatch:" in workflow
-    assert "branches: [main]" in workflow
-    assert '      - ".github/workflows/publish-researcher-corpus.yml"' in workflow
+    assert "  push:" not in workflow
+    assert workflow.count("github.ref == 'refs/heads/main'") == 3
     assert "pull_request:" not in workflow
     assert "workflow_run:" not in workflow
-    # The publicly accepted rc1 tag is immutable. Shipping the newly linked
+    # The publicly accepted rc2 tag is immutable. Shipping the newly linked
     # browser must target a distinct data-version tag and metadata version.
-    assert "corpus-data-0.1.0rc2" in workflow
-    assert '"corpus_version": "0.1.0rc2"' in workflow
-    assert "corpus-data-0.1.0rc1" not in workflow
+    assert "corpus-data-0.1.0rc3" in workflow
+    assert '"corpus_version": "0.1.0rc3"' in workflow
+    assert "corpus-data-0.1.0rc2" not in workflow
     assert "--prerelease" in workflow
     assert "--target \"$GITHUB_SHA\"" in workflow
 
@@ -86,3 +86,13 @@ def test_existing_full_pinned_pr_gate_covers_publication_changes() -> None:
     ):
         # PR and main-branch path filters both need the release gate.
         assert full_gate.count(f'      - "{path}"') == 2
+
+
+def test_zip_candidate_and_public_reload() -> None:
+    workflow = _workflow()
+    assert "candidate/iip-tf-corpus.zip " in workflow
+    assert workflow.count("sha256sum -c iip-tf-corpus.zip.sha256") == 2
+    assert workflow.count('metadata["zip_sha256"]') == 2
+    assert workflow.count('metadata["zip_bytes"]') == 2
+    assert "unzip downloaded/iip-tf-corpus.zip" in workflow
+    assert "scripts/smoke_researcher_archive.py build/public-zip" in workflow

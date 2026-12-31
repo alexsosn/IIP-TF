@@ -302,12 +302,15 @@ jobs:
           python scripts/build_researcher_archive.py \
             build/pinned-tf \
             build/pinned-tf-reports/iip-corpus-report.json \
+            --native-zip build/researcher-dist/iip-tf-corpus.zip \
             build/researcher-dist/iip-tf-corpus.tar.gz
       - name: Extract and test in a clean Text-Fabric-only installation
         run: |
           mkdir -p build/researcher-install
           tar -xzf build/researcher-dist/iip-tf-corpus.tar.gz \
             -C build/researcher-install
+          unzip -q build/researcher-dist/iip-tf-corpus.zip -d build/zip-check
+          diff -qr build/researcher-install/tf build/zip-check/tf
           python -m venv build/researcher-venv
           build/researcher-venv/bin/python -m pip install 'text-fabric>=13.1,<14'
           build/researcher-venv/bin/python -I \
@@ -347,7 +350,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: iip-tf-researcher-candidate
-          path: build/researcher-dist/iip-tf-corpus.tar.gz
+          path: |
+            build/researcher-dist/iip-tf-corpus.tar.gz
+            build/researcher-dist/iip-tf-corpus.zip
           if-no-files-found: error
           retention-days: 7
       - name: Upload reproducibility or failure reports
