@@ -1,23 +1,19 @@
 name: Publish verified researcher corpus prerelease
 
-# Only a reviewed main-branch change to this workflow or an explicit dispatch
-# can publish a NEW tag. An existing tag is never modified or reused.
+# A reviewed merge prepares the candidate. Publication requires a separate
+# dispatch on main so that the archive and citation metadata can be reviewed.
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/publish-researcher-corpus.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: iip-tf-corpus-data-0.1.0rc2
+  group: iip-tf-corpus-data-0.1.0rc3
   cancel-in-progress: false
 
 env:
-  TAG: corpus-data-0.1.0rc2
+  TAG: corpus-data-0.1.0rc3
   IIP_REVISION: 0b7dc8358ccdfd0c9391f049da4839fbd91c26e5
 
 jobs:
@@ -67,10 +63,13 @@ jobs:
           python scripts/build_researcher_archive.py \
             build/pinned-tf \
             build/pinned-tf-reports/iip-corpus-report.json \
+            --native-zip build/researcher-dist/iip-tf-corpus.zip \
             build/researcher-dist/iip-tf-corpus.tar.gz
           mkdir -p build/researcher-extracted
           tar -xzf build/researcher-dist/iip-tf-corpus.tar.gz \
             -C build/researcher-extracted
+          unzip -q build/researcher-dist/iip-tf-corpus.zip -d build/zip-check
+          diff -qr build/researcher-extracted/tf build/zip-check/tf
           python -m venv build/isolated-tf
           build/isolated-tf/bin/python -m pip install 'text-fabric>=13.1,<14'
           build/isolated-tf/bin/python -I \
@@ -81,6 +80,7 @@ jobs:
           set -euo pipefail
           (
             cd build/researcher-dist
+            sha256sum iip-tf-corpus.zip > iip-tf-corpus.zip.sha256
             sha256sum iip-tf-corpus.tar.gz > iip-tf-corpus.tar.gz.sha256
           )
           python - <<'PY'
@@ -99,9 +99,14 @@ jobs:
           archive = Path("build/researcher-dist/iip-tf-corpus.tar.gz")
           with archive.open("rb") as stream:
               archive_sha256 = hashlib.file_digest(stream, "sha256").hexdigest()
+          native = archive.with_name("iip-tf-corpus.zip")
           metadata = {
+              "release_tag": os.environ["TAG"],
+              "zip_name": native.name,
+              "zip_sha256": hashlib.sha256(native.read_bytes()).hexdigest(),
+              "zip_bytes": native.stat().st_size,
               "schema_version": 1,
-              "corpus_version": "0.1.0rc2",
+              "corpus_version": "0.1.0rc3",
               "kind": "corpus prerelease candidate, not IIP-TF 0.1.0",
               "source_repository": "Brown-University-Library/iip-texts",
               "source_revision": os.environ["IIP_REVISION"],
@@ -125,6 +130,8 @@ jobs:
           path: |
             build/researcher-dist/iip-tf-corpus.tar.gz
             build/researcher-dist/iip-tf-corpus.tar.gz.sha256
+            build/researcher-dist/iip-tf-corpus.zip
+            build/researcher-dist/iip-tf-corpus.zip.sha256
             build/researcher-dist/corpus-provenance.json
           retention-days: 2
           if-no-files-found: error
@@ -147,6 +154,7 @@ jobs:
         run: |
           set -euo pipefail
           cd candidate
+          sha256sum -c iip-tf-corpus.zip.sha256
           sha256sum -c iip-tf-corpus.tar.gz.sha256
           python - <<'PY'
           import hashlib
@@ -154,6 +162,10 @@ jobs:
           import os
           from pathlib import Path
           metadata = json.loads(Path("corpus-provenance.json").read_text())
+          native = Path("iip-tf-corpus.zip")
+          assert metadata["release_tag"] == os.environ["TAG"]
+          assert metadata["zip_bytes"] == native.stat().st_size
+          assert metadata["zip_sha256"] == hashlib.sha256(native.read_bytes()).hexdigest()
           with Path("iip-tf-corpus.tar.gz").open("rb") as stream:
               actual = hashlib.file_digest(stream, "sha256").hexdigest()
           assert metadata["archive_sha256"] == actual
@@ -199,17 +211,24 @@ jobs:
           Bundled app/software license: MIT.
           SHA-256 for iip-tf-corpus.tar.gz: ${digest}
 
-          Download the archive, .sha256 and corpus-provenance.json files.
+          Native TF data only (Agora): iip-tf-corpus.zip
+          ZIP SHA-256: $(cut -d ' ' -f1 candidate/iip-tf-corpus.zip.sha256)
+          ZIP bytes: $(stat -c %s candidate/iip-tf-corpus.zip)
+          Immutable data tag: ${TAG}
+
+          For browser use, download the tar.gz archive, .sha256 and corpus-provenance.json files.
           Run sha256sum -c iip-tf-corpus.tar.gz.sha256 before extracting.
           START_HERE.txt contains the TF local install and browser commands.
           EOF
           gh release create "$TAG" \
+            candidate/iip-tf-corpus.zip \
+            candidate/iip-tf-corpus.zip.sha256 \
             candidate/iip-tf-corpus.tar.gz \
             candidate/iip-tf-corpus.tar.gz.sha256 \
             candidate/corpus-provenance.json \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "IIP-TF corpus data 0.1.0rc2 (prerelease)" \
+            --title "IIP-TF corpus data 0.1.0rc3 (prerelease)" \
             --prerelease \
             --notes-file /tmp/release-notes.md
 
@@ -235,12 +254,13 @@ jobs:
           set -euo pipefail
           mkdir downloaded
           cd downloaded
-          for name in iip-tf-corpus.tar.gz iip-tf-corpus.tar.gz.sha256 corpus-provenance.json; do
+          for name in iip-tf-corpus.zip iip-tf-corpus.zip.sha256 iip-tf-corpus.tar.gz iip-tf-corpus.tar.gz.sha256 corpus-provenance.json; do
             curl --fail --location --silent --show-error \
               --retry 10 --retry-all-errors --retry-delay 4 \
               --output "$name" \
               "https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${name}"
           done
+          sha256sum -c iip-tf-corpus.zip.sha256
           sha256sum -c iip-tf-corpus.tar.gz.sha256
           python - <<'PY'
           import hashlib
@@ -248,6 +268,10 @@ jobs:
           import os
           from pathlib import Path
           metadata = json.loads(Path("corpus-provenance.json").read_text())
+          native = Path("iip-tf-corpus.zip")
+          assert metadata["release_tag"] == os.environ["TAG"]
+          assert metadata["zip_bytes"] == native.stat().st_size
+          assert metadata["zip_sha256"] == hashlib.sha256(native.read_bytes()).hexdigest()
           with Path("iip-tf-corpus.tar.gz").open("rb") as stream:
               actual = hashlib.file_digest(stream, "sha256").hexdigest()
           assert actual == metadata["archive_sha256"]
@@ -262,7 +286,11 @@ jobs:
           set -euo pipefail
           mkdir -p build/public-extracted
           tar -xzf downloaded/iip-tf-corpus.tar.gz -C build/public-extracted
+          unzip downloaded/iip-tf-corpus.zip -d build/public-zip
+          diff -qr build/public-extracted/tf build/public-zip/tf
+          cp -R build/public-extracted/app build/public-zip/app
           python -m venv build/public-tf-only
           build/public-tf-only/bin/python -m pip install 'text-fabric>=13.1,<14'
           build/public-tf-only/bin/python -I \
             scripts/smoke_researcher_archive.py build/public-extracted
+          build/public-tf-only/bin/python -I scripts/smoke_researcher_archive.py build/public-zip

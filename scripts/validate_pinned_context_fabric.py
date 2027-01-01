@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import gc
 import hashlib
+import importlib
 import json
 import time
 from collections.abc import Iterable, Mapping
@@ -149,7 +150,7 @@ def validate_pinned_cfm(
     corpus: Path, native_report: Path, destination: Path
 ) -> dict[str, Any]:
     """Load the *same already validated* IIP TF artifact in all three runtimes."""
-    from cfabric.core import Fabric as ContextFabric  # type: ignore[import-not-found]
+    ContextFabric = importlib.import_module("cfabric.core").Fabric
     from tf.fabric import Fabric as NativeFabric  # type: ignore[import-untyped]
 
     if not native_report.is_file():

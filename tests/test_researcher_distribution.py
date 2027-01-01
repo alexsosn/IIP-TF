@@ -199,3 +199,36 @@ def test_extracted_tf_source_has_a_nonzero_stable_mtime(
     with tarfile.open(archive, mode="r:gz") as stream:
         stream.extract("tf/otype.tf", path=destination)
     assert (destination / "tf" / "otype.tf").stat().st_mtime > 0
+
+
+def test_native_zip(source_build: tuple[Path, Path], tmp_path: Path) -> None:
+    from zipfile import ZipFile
+
+    build = import_module("scripts.build_researcher_archive").build_native_zip
+    tf_dir, report = source_build
+    first = tmp_path / "first.zip"
+    second = tmp_path / "second.zip"
+    build(tf_dir, report, first)
+    build(tf_dir, report, second)
+    assert first.read_bytes() == second.read_bytes()
+    with ZipFile(first) as archive:
+        assert archive.namelist() == sorted(f"tf/{p.name}" for p in tf_dir.glob("*.tf"))
+        for path in tf_dir.glob("*.tf"):
+            assert archive.read(f"tf/{path.name}") == path.read_bytes()
+    with pytest.raises(FileExistsError):
+        build(tf_dir, report, first)
+    for name, data in [
+        ("unsafe:name.tf", b"@node\n"),
+        ("bad.tf", b"@node\n\xff"),
+        ("aux.tf", b"@node\n"),
+        ("invalid.tf", b"plain text"),
+    ]:
+        extra = tf_dir / name
+        extra.write_bytes(data)
+        metadata = json.loads(report.read_text())
+        metadata["tf_feature_hashes"] = tf_feature_hashes(tf_dir)
+        report.write_text(json.dumps(metadata))
+        with pytest.raises(ValueError):
+            build(tf_dir, report, tmp_path / "bad.zip")
+        assert not (tmp_path / "bad.zip").exists()
+        extra.unlink()

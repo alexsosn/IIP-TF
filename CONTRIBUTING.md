@@ -27,3 +27,12 @@ Keep one implementation concern per PR. Link the issue and include:
 A reviewer should actively look for silent source-data loss, guessed philological semantics, opaque blobs/sidecars, invalid TF anchoring, non-determinism, misleading BHSA/DSS compatibility, licensing mistakes, and tests that only exercise fixtures rather than the production path.
 
 See `docs/agentic-dev-loop.md` for the full autonomous workflow.
+
+## Python compatibility (#129)
+
+The standard CI matrix runs the editable development install, Ruff, mypy
+and pytest on Python 3.11 and 3.14. The minimum remains 3.11. The separate
+Context-Fabric parity workflow requires a newer interpreter and runs on 3.13.
+For a release, also run the pinned conversion and researcher query checks in
+`.github/workflows/validate-pinned-tf.yml`. A successful install alone does
+not establish source fidelity.

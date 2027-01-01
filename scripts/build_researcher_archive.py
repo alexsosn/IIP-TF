@@ -9,7 +9,9 @@ import argparse
 import gzip
 import io
 import json
+import re
 import tarfile
+import zipfile
 from pathlib import Path
 
 from iip_tf.release_gate import tf_feature_hashes
@@ -160,13 +162,56 @@ def build_researcher_archive(
     return destination
 
 
+def build_native_zip(tf_dir: Path, report_path: Path, destination: Path) -> None:
+    """Write only authenticated native features for the Agora ZIP reader."""
+    sources = _validated_sources(tf_dir, report_path)
+    features = {
+        name: path for name, path in sources.items()
+        if name.startswith("tf/") and isinstance(path, Path)
+    }
+    if len(features) > 2048:
+        raise ValueError("too many native TF features")
+    reserved = {"CON", "PRN", "AUX", "NUL"} | {
+        f"{prefix}{i}" for prefix in ("COM", "LPT") for i in range(1, 10)
+    }
+    if len({name.casefold() for name in features}) != len(features):
+        raise ValueError("case collision in TF features")
+    if sum(path.stat().st_size for path in features.values()) > 2 * 1024**3:
+        raise ValueError("expanded TF corpus exceeds 2 GiB")
+    output = destination.open("xb")
+    try:
+        with output:
+            with zipfile.ZipFile(output, "w") as archive:
+                for name, path in sorted(features.items()):
+                    if not re.fullmatch(r"tf/[A-Za-z0-9_][A-Za-z0-9_.@-]*[.]tf", name):
+                        raise ValueError(f"unsafe feature path: {name}")
+                    if path.name.split(".")[0].upper() in reserved:
+                        raise ValueError(f"reserved feature path: {name}")
+                    data = path.read_bytes()
+                    if not re.match(rb"@(node|edge|config)\r?\n", data):
+                        raise ValueError(f"invalid TF header: {name}")
+                    data.decode("utf-8")
+                    info = zipfile.ZipInfo(name, (2000, 1, 1, 0, 0, 0))
+                    info.create_system = 3
+                    info.external_attr = 0o100644 << 16
+                    archive.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED)
+            if output.tell() > 512 * 1024**2:
+                raise ValueError("compressed TF corpus exceeds 512 MiB")
+    except Exception:
+        destination.unlink(missing_ok=True)
+        raise
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("tf_dir", type=Path)
     parser.add_argument("build_report", type=Path)
     parser.add_argument("archive", type=Path)
+    parser.add_argument("--native-zip", type=Path)
     args = parser.parse_args()
     result = build_researcher_archive(args.tf_dir, args.build_report, args.archive)
+    if args.native_zip:
+        build_native_zip(args.tf_dir, args.build_report, args.native_zip)
     print(f"Source-free researcher archive candidate: {result}")
     return 0
 

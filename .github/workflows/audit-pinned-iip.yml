@@ -3,6 +3,7 @@ name: Audit pinned IIP source
 on:
   pull_request:
     paths:
+      - "app/app.py"
       - "src/iip_tf/audit.py"
       - "src/iip_tf/facsimile_audit.py"
       - "tests/test_facsimile_audit.py"
@@ -12,6 +13,7 @@ on:
   push:
     branches: [main]
     paths:
+      - "app/app.py"
       - "src/iip_tf/audit.py"
       - "src/iip_tf/facsimile_audit.py"
       - "tests/test_facsimile_audit.py"
@@ -64,6 +66,16 @@ jobs:
             -o /tmp/iip-image-tree.json
           python -m iip_tf.facsimile_audit upstream-iip/epidoc-files \
             /tmp/iip-image-tree.json /tmp/iip-facsimile-audit.json
+          python - <<'PY'
+          import json
+          import runpy
+          from pathlib import Path
+
+          report = json.loads(Path("/tmp/iip-facsimile-audit.json").read_text())
+          browser = runpy.run_path("app/app.py")
+          assert browser["_IMAGE_REVISION"] == report["image_revision"]
+          assert sorted(browser["_IMAGE_PATHS"]) == report["matched_filenames"]
+          PY
       - name: Upload generated evidence
         uses: actions/upload-artifact@v4
         with:

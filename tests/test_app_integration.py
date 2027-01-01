@@ -243,7 +243,7 @@ def test_source_links_follow_only_pinned_brown_provenance(tmp_path: Path) -> Non
 def test_bundled_app_source_link_configuration_matches_standard_app() -> None:
     """An installed Agora package must show the same links as a local build."""
     bundled = ROOT / "src/iip_tf/_bundled_app"
-    for path in ("config.yaml", "app.py"):
+    for path in ("config.yaml", "app.py", "static/display.css"):
         assert (APP / path).read_bytes() == (bundled / path).read_bytes()
     config = yaml.safe_load((APP / "config.yaml").read_text(encoding="utf-8"))
     assert config["provenanceSpec"]["webFeature"] == "source_file"
@@ -347,3 +347,56 @@ def test_pinned_passage_links_only_explicit_pleiades_place_references(tmp_path: 
             visible = _VisibleText()
             visible.feed(html)
             assert "YBC" in "".join(visible.parts)
+
+
+def test_pinned_facsimile_links_are_exact_and_record_local(tmp_path: Path) -> None:
+    from iip_tf.taxonomy_audit import PINNED_SOURCE_REVISION
+
+    records = []
+    for rid, graphics in {
+        "hamm0013": (
+            "<surface><desc>Zev Radovan</desc><graphic url='hamm0013.jpg'/></surface>"
+            "<surface><desc><persName role='photographer'>A &amp; B &lt;C&gt;</persName>"
+            "</desc><graphic url='hamm0013a.jpg'/></surface>"
+        ),
+        "jeru0566": "<graphic url='jeru0565b.jpg'/>",
+        "masa0775": (
+            "<graphic/><graphic url=''/><graphic url='BS0002.reg.gif'/>"
+            "<graphic url='CHOR0001.jpg'/><graphic url='../chor0001.jpg'/>"
+            "<graphic url='chor0001.jpg?x'/><graphic url='chor0001.jpg chor0001.jpg'/>"
+        ),
+    }.items():
+        source = tmp_path / f"{rid}.xml"
+        source.write_text(
+            '<TEI xmlns="http://www.tei-c.org/ns/1.0">'
+            "<teiHeader><fileDesc><titleStmt><title>Images</title></titleStmt>"
+            f"<publicationStmt><idno>{rid}</idno></publicationStmt></fileDesc></teiHeader>"
+            f"<facsimile>{graphics}</facsimile><text><body>"
+            '<div type="edition" subtype="transcription"><p>ABC</p></div>'
+            "</body></text></TEI>", encoding="utf-8",
+        )
+        records.append(parse_epidoc_file(source, source_revision=PINNED_SOURCE_REVISION))
+    output = tmp_path / "tf"
+    write_tf_corpus(tuple(records), output, converter_commit="fixture-commit")
+    browser: Any = setup(False, f"app:{APP}", f"--locations={output}", "-noweb")
+    base = (
+        "https://github.com/Brown-University-Library/iip-images/blob/"
+        "7856b92502170b4ebfc974c09df2ab78e39804ff/"
+    )
+    with browser.test_client() as client:
+        for rid, names in {
+            "hamm0013": ["hamm0013.jpg", "hamm0013a.jpg"],
+            "jeru0566": ["jeru0565b.jpg"],
+            "masa0775": [],
+        }.items():
+            response = client.post("/passage", data={"sec0": rid, "sec1": "transcription"})
+            assert response.status_code == 200
+            html = response.get_json()["table"]
+            assert html.count('class="iip-facsimile-link"') == len(names)
+            for name in names:
+                assert html.count(f'href="{base}{name}"') == 1
+            if rid == "hamm0013":
+                assert "Zev Radovan" in html
+                assert "photographer" in html and "A &amp; B &lt;C&gt;" in html
+            else:
+                assert "Zev Radovan" not in html

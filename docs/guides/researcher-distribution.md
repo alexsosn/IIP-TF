@@ -159,3 +159,25 @@ installation, exact provenance and browser/search smoke on a separate runner.
 See [issue #10](https://github.com/alexsosn/IIP-TF/issues/10) for acceptance
 evidence and [issue #12](https://github.com/alexsosn/IIP-TF/issues/12)
 for the final 0.1.0 release gate.
+
+## Maintainer notes for the next data candidate (#12)
+
+The proposed tag is `corpus-data-0.1.0rc3`. The public rc2 instructions above
+remain current until anonymous verification succeeds. Merging this change does
+not publish data. Dispatch the publication workflow on reviewed main only after
+checking the citation and archival plan in #135.
+
+The candidate adds `iip-tf-corpus.zip` for direct native TF import in Agora.
+It contains only UTF-8 features under `tf/`. The tarball supplies the local
+browser, instructions and attribution. Both contain identical TF files.
+Keep the accompanying `corpus-provenance.json` for the Brown source revision,
+DOI, CC BY-NC 4.0 terms, converter commit, tag, ZIP size and SHA-256.
+Verify with `sha256sum -c iip-tf-corpus.zip.sha256`. After publication, require
+the anonymous download job to compare both feature trees and reload all 5,535
+inscriptions from each in a fresh TF-only environment. The ZIP check borrows
+the app from the tarball and loads the ZIP's own native data.
+
+The source-built browser adds links for explicit numeric Pleiades settlement
+references. A link identifies the source's settlement reference and does not
+verify the precise findspot. The image census does not grant image rights or
+supply missing links. No image binaries ship in either archive.

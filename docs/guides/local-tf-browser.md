@@ -159,10 +159,26 @@ The raw TF feature is unchanged. This is the source's settlement reference,
 not an independently confirmed exact findspot or a claim that the external
 page is currently available. Missing, compound and unsupported references
 are not converted into links. The browser does not automatically request
-external place data. Relative or missing image filenames are not turned into
-invented facsimile URLs; query the native image metadata instead.
+external place data.
 
-This addition is not in the immutable published rc2 archive; it requires a
+## Follow an image reference
+
+In the source-built browser, open `chor0001` and select **Image chor0001.jpg**
+beside Original EpiDoc. The link opens Brown's GitHub file page at image
+revision `7856b92502170b4ebfc974c09df2ab78e39804ff`. The adjacent text
+“Zev Radovan” comes from the surface description. Where Brown explicitly
+supplies a credit and role, the browser displays them for the corresponding
+image. An image link applies to the inscription as a whole.
+
+The browser checks the native image URL against the [audited exact filename
+list](../research/facsimile-coverage.md). It displays both photographs for
+`hamm0013` and links `jeru0566` to `jeru0565b.jpg`. It offers no image link for
+`masa0775` or `beth0002`. Inspect the native `image` nodes for unresolved
+references. Opening a passage sends no image requests. Image rights remain
+with the respective rights holders. Neither the archive nor the corpus
+licence grants permission to reproduce photographs.
+
+These links are absent from the published rc2 archive. They require a
 subsequent versioned data release after validation.
 
 Original IIP texts are © their respective owners and supplied under the
