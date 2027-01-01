@@ -25,11 +25,16 @@
 /* A single outbound scholarly-source link per visible textpart.
    It must not be mistaken for a letter in the attested reading. */
 .iip-epidoc-link,
-.iip-pleiades-link {
+.iip-pleiades-link,
+.iip-facsimile {
   display: inline-block;
   direction: ltr;
   unicode-bidi: isolate;
   font-size: 0.78em;
   margin-inline-end: 0.5em;
   white-space: nowrap;
+}
+
+.iip-facsimile {
+  white-space: normal;
 }

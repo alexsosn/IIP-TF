@@ -96,6 +96,16 @@ def smoke_extracted_corpus(root: Path) -> None:
             raise RuntimeError(
                 "unpacked browser passage lacks one clickable original EpiDoc link"
             )
+        expected_image = (
+            "https://github.com/Brown-University-Library/iip-images/blob/"
+            "7856b92502170b4ebfc974c09df2ab78e39804ff/chor0001.jpg"
+        )
+        if (
+            passage_html.count('class="iip-facsimile-link"') != 1
+            or f'href="{expected_image}"' not in passage_html
+            or "Zev Radovan" not in passage_html
+        ):
+            raise RuntimeError("unpacked browser lacks the pinned image link or description")
         expected_place = "https://pleiades.stoa.org/places/678091"
         if api.F.settlement_ref.v(chor) != expected_place or (
             passage_html.count('class="iip-pleiades-link"') != 1

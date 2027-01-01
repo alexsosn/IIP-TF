@@ -421,6 +421,30 @@ def main() -> int:
             ):
                 raise RuntimeError(f"{record_id}: source settlement link absent in browser")
 
+        image_base = (
+            "https://github.com/Brown-University-Library/iip-images/blob/"
+            "7856b92502170b4ebfc974c09df2ab78e39804ff/"
+        )
+        for record_id, filenames in {
+            "chor0001": ("chor0001.jpg",),
+            "hamm0013": ("hamm0013.jpg", "hamm0013a.jpg"),
+            "jeru0566": ("jeru0565b.jpg",),
+            "masa0775": (),
+            "beth0002": (),
+        }.items():
+            record = api.T.nodeFromSection((record_id,))
+            line = api.L.d(record, otype="line")[0]
+            part = api.T.sectionFromNode(line)[1]
+            response = client.post("/passage", data={"sec0": record_id, "sec1": str(part)})
+            html = response.get_json()["table"]
+            if response.status_code != 200 or (
+                html.count('class="iip-facsimile-link"') != len(filenames)
+                or any(html.count(f'href="{image_base}{name}"') != 1 for name in filenames)
+                or (filenames and "Zev Radovan" not in html)
+            ):
+                raise RuntimeError(f"{record_id}: unexpected image links or missing caption")
+        print("Pinned image links verified on five records, including two negative controls")
+
         # Researcher E2E through the actual HTML passage endpoint: primary
         # source-only Masada ostracon is no longer a blank browser reading.
         masada_lines = api.L.d(masada, otype="line")

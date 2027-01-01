@@ -18,5 +18,8 @@ reproduced the matched set and unmatched frequencies.
 A source filename can disagree with the inscription identifier. For example,
 `jeru0566.xml` references `jeru0565b.jpg`. Never derive a URL from a record ID.
 The audit reads tree metadata only. It establishes neither ownership nor
-permission to reproduce the images. Browser resolution and credit display
-remain separate work under #132.
+permission to reproduce the images. The source-built browser uses this exact
+intersection for #132. The audit workflow verifies it against the pinned
+tree and XML. Of the 716 matched graphic occurrences, 94 carry an explicit
+credit and role, 595 carry a description without an explicit credit and 27
+have neither. The browser does not assign roles to unstructured descriptions.
