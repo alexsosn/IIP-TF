@@ -3,7 +3,7 @@
   "plugin": {
     "id": "iip-tf",
     "name": "IIP-TF",
-    "version": "0.1.0.dev0",
+    "version": "0.1.0",
     "repository": "alexsosn/IIP-TF"
   },
   "materializers": [

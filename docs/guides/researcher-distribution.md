@@ -1,7 +1,7 @@
 # Standalone researcher distribution (issue #10)
 
 **Status: the 0.1.0rc2 corpus DATA prerelease is a versioned public download.
-Final IIP-TF 0.1.0 has not been released.** This snapshot is a plain
+The rc2 archive predates IIP-TF 0.1.0.** This snapshot is a plain
 native Text-Fabric dataset and browser app, not a converter wheel or
 an automatically hosted corpus. Do not use `tf alexsosn/IIP-TF` as an
 automatic install command.
@@ -162,7 +162,7 @@ for the final 0.1.0 release gate.
 
 ## Maintainer notes for the next data candidate (#12)
 
-The proposed tag is `corpus-data-0.1.0rc3`. The public rc2 instructions above
+The stable tag is `v0.1.0`. The public rc2 instructions above
 remain current until anonymous verification succeeds. Merging this change does
 not publish data. Dispatch the publication workflow on reviewed main only after
 checking the citation and archival plan in #135.

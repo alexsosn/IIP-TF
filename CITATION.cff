@@ -11,12 +11,14 @@ authors:
   - family-names: Sosnovshchenko
     given-names: Oleksandr
     orcid: "https://orcid.org/0009-0004-3846-8829"
-version: '0.1.0.dev0'
+version: '0.1.0'
+date-released: '2027-01-02'
 abstract: >-
   IIP-TF converts Brown University Library's Inscriptions of Israel/Palestine
-  EpiDoc source corpus into a research-oriented Text-Fabric dataset. The
-  converter is in pre-release development; upstream corpus data and scholarly
-  editions retain their own licenses and attribution requirements.
+  EpiDoc source corpus into a research-oriented Text-Fabric dataset. Version 0.1.0
+  provides a native sign-based corpus and a local browser for 5,535 inscriptions.
+  The software is MIT licensed. Brown corpus data retain CC BY-NC 4.0 terms
+  and the attribution requirements of the original editions.
 repository-code: https://github.com/alexsosn/IIP-TF
 url: https://github.com/alexsosn/IIP-TF
 license: MIT

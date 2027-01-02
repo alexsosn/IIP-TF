@@ -4,7 +4,7 @@ This is an executable, researcher-oriented guide for the **native**
 [Text-Fabric](https://annotation.github.io/text-fabric/) corpus derived from
 Brown's Inscriptions of Israel/Palestine (IIP). The versioned **corpus-data-0.1.0rc2** public data prerelease contains all
 5,535 inscriptions and the local TF browser with Original EpiDoc links.
-**Final IIP-TF 0.1.0 has not been released.**
+**The rc2 archive predates IIP-TF 0.1.0.**
 
 - To begin searching, browsing and following original source links without cloning the converter,
   start with the [standalone download and installation guide](researcher-distribution.md).

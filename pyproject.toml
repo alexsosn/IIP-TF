@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "iip-tf"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Convert the Inscriptions of Israel/Palestine EpiDoc corpus to Text-Fabric"
 readme = "README.md"
 requires-python = ">=3.11"

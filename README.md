@@ -17,10 +17,10 @@ for the original [Brown EpiDoc XML](https://github.com/Brown-University-Library/
 at its authenticated pinned revision. Earlier `corpus-data-0.1.0rc1`
 remains available as a separate immutable prerelease.
 
-**The final IIP-TF 0.1.0 release is not yet available.** The converter is
-still `0.1.0.dev0` and managed Agora registration is pending (#11, Agora #187).
-This data prerelease does not imply that the GitHub converter repository can
-be automatically loaded as a hosted Text-Fabric dataset.
+**IIP-TF 0.1.0** packages the converter, a native data ZIP and a browser
+archive in one release. See [GitHub Releases](https://github.com/alexsosn/IIP-TF/releases)
+for publication status. The rc2 links above remain usable if the final
+assets are not yet available.
 
 **New researchers:** follow the [download, checksum and standalone installation guide](docs/guides/researcher-distribution.md).
 The [executable five-minute quickstart](docs/guides/researcher-quickstart.md)

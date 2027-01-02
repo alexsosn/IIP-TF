@@ -26,10 +26,10 @@ def test_publication_is_an_explicit_main_only_one_shot() -> None:
     assert "workflow_run:" not in workflow
     # The publicly accepted rc2 tag is immutable. Shipping the newly linked
     # browser must target a distinct data-version tag and metadata version.
-    assert "corpus-data-0.1.0rc3" in workflow
-    assert '"corpus_version": "0.1.0rc3"' in workflow
+    assert "v0.1.0" in workflow
+    assert '"corpus_version": "0.1.0"' in workflow
     assert "corpus-data-0.1.0rc2" not in workflow
-    assert "--prerelease" in workflow
+    assert "--prerelease" not in workflow
     assert "--target \"$GITHUB_SHA\"" in workflow
 
 
@@ -96,3 +96,22 @@ def test_zip_candidate_and_public_reload() -> None:
     assert workflow.count('metadata["zip_bytes"]') == 2
     assert "unzip downloaded/iip-tf-corpus.zip" in workflow
     assert "scripts/smoke_researcher_archive.py build/public-zip" in workflow
+
+
+def test_release_versions_agree() -> None:
+    import json
+    import tomllib
+
+    import yaml  # type: ignore[import-untyped]
+
+    from iip_tf import __version__
+
+    root = WORKFLOW.parents[2]
+    citation = yaml.safe_load((root / "CITATION.cff").read_text())
+    project = tomllib.loads((root / "pyproject.toml").read_text())["project"]
+    plugin = json.loads((root / "agora.materializer.json").read_text())["plugin"]
+    assert __version__ == project["version"] == plugin["version"] == citation["version"]
+    assert f"TAG: v{__version__}\n" in _workflow()
+    assert citation["date-released"]
+    assert citation["license"] == "MIT"
+    assert "10.26300/pz1d-st89" in citation["message"]
