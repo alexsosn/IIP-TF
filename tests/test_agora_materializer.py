@@ -277,8 +277,8 @@ def test_materializer_calls_shared_tf_build_preflight(
 def test_installable_project_pins_published_shared_agora_dependency() -> None:
     project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
     pinned_wheel = (
-        "tf-build @ https://github.com/alexsosn/tf-build/releases/download/v0.1.0rc1/"
-        "tf_build-0.1.0rc1-py3-none-any.whl"
-        "#sha256=dff2a14c0299422b4716217d04e6d43b47e714f4dacdb21d9939292051e82c9a"
+        "tf-build @ https://github.com/alexsosn/tf-build/releases/download/v0.1.0rc3/"
+        "tf_build-0.1.0rc3-py3-none-any.whl"
+        "#sha256=0ec0772628d4d6df1c6e641582d0a9111db9cd5f1483b2812afb1449b217a7cd"
     )
     assert pinned_wheel in project["dependencies"]

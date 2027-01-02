@@ -50,7 +50,7 @@ python -m iip_tf.agora \
 ```
 
 The adapter delegates this host-owned root preflight to
-`tf_build.agora.prepare_agora_output` from the published **tf-build v0.1.0rc1**
+`tf_build.agora.prepare_agora_output` from the published **tf-build v0.1.0rc3**
 wheel. Its install requirement in `pyproject.toml` uses the immutable GitHub
 Release URL and published SHA-256 checksum (not an unverified PyPI assumption),
 so regular `pip install -e '.[dev]'` also installs the shared dependency. The gate
