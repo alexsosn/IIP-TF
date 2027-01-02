@@ -5,7 +5,7 @@ native Text-Fabric data from Brown's EpiDoc source. A separate, already
 published [researcher corpus-data prerelease](researcher-distribution.md)
 is available for source-free download. The converter repository itself
 is not a hosted Text-Fabric dataset: `tf alexsosn/IIP-TF` is **not** a
-working one-command install. The final IIP-TF 0.1.0 release is pending.
+working one-command install. Check GitHub Releases for version availability.
 
 ## Build the authenticated corpus
 
@@ -146,7 +146,7 @@ the user actually supplied.
 **Distribution note:** the original-EpiDoc browser link is shipped in
 [the `corpus-data-0.1.0rc2` researcher archive](researcher-distribution.md).
 The earlier `corpus-data-0.1.0rc1` archive is immutable and still has its
-original browser app. The final IIP-TF 0.1.0 release is separate and pending.
+original browser app. IIP-TF 0.1.0 is a separate release.
 
 ## Follow the source's settlement reference
 

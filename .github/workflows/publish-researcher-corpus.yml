@@ -1,4 +1,4 @@
-name: Publish verified researcher corpus prerelease
+name: Publish verified IIP-TF release
 
 # A reviewed merge prepares the candidate. Publication requires a separate
 # dispatch on main so that the archive and citation metadata can be reviewed.
@@ -9,11 +9,11 @@ permissions:
   contents: read
 
 concurrency:
-  group: iip-tf-corpus-data-0.1.0rc3
+  group: iip-tf-v0.1.0
   cancel-in-progress: false
 
 env:
-  TAG: corpus-data-0.1.0rc3
+  TAG: v0.1.0
   IIP_REVISION: 0b7dc8358ccdfd0c9391f049da4839fbd91c26e5
 
 jobs:
@@ -106,8 +106,8 @@ jobs:
               "zip_sha256": hashlib.sha256(native.read_bytes()).hexdigest(),
               "zip_bytes": native.stat().st_size,
               "schema_version": 1,
-              "corpus_version": "0.1.0rc3",
-              "kind": "corpus prerelease candidate, not IIP-TF 0.1.0",
+              "corpus_version": "0.1.0",
+              "kind": "native Text-Fabric corpus",
               "source_repository": "Brown-University-Library/iip-texts",
               "source_revision": os.environ["IIP_REVISION"],
               "converter_repository": os.environ["GITHUB_REPOSITORY"],
@@ -189,7 +189,7 @@ jobs:
             cat /tmp/iip-tag-check.err
             exit 1
           fi
-      - name: Publish fixed-commit public DATA prerelease
+      - name: Publish fixed-commit public release
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -197,11 +197,15 @@ jobs:
           set -euo pipefail
           digest="$(cut -d ' ' -f1 candidate/iip-tf-corpus.tar.gz.sha256)"
           cat > /tmp/release-notes.md <<EOF
-          IIP-TF DATA prerelease: 5,535 Text-Fabric inscriptions.
-          This is NOT the final IIP-TF 0.1.0 release.
-          Includes verified local-browser links to the original EpiDoc XML
-          for records from the pinned Brown source revision.
+          IIP-TF 0.1.0 converts 5,535 Brown IIP inscriptions to native Text-Fabric.
+          Use the tarball for the local browser or the ZIP for native data alone.
+          The browser links to the original EpiDoc, attested Pleiades settlement
+          references and 715 distinct verified image paths across 583 records.
 
+          Word segmentation varies by source. Editorial uncertainty is preserved.
+          Settlement links do not establish an exact findspot. Images are external,
+          remain subject to separate rights and are excluded from both archives.
+          Cite Brown IIP and the credited editions when using these data.
 
           Brown IIP source: https://github.com/Brown-University-Library/iip-texts
           Brown source revision: ${IIP_REVISION}
@@ -228,8 +232,7 @@ jobs:
             candidate/corpus-provenance.json \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "IIP-TF corpus data 0.1.0rc3 (prerelease)" \
-            --prerelease \
+            --title "IIP-TF 0.1.0" \
             --notes-file /tmp/release-notes.md
 
   verify_public:
